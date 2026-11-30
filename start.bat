@@ -1,0 +1,68 @@
+@echo off
+setlocal enabledelayedexpansion
+title Home AI - Starting...
+color 0A
+
+set ROOT=%~dp0
+set ROOT=%ROOT:~0,-1%
+set VENV=%ROOT%\webui\.venv
+set DATA=%ROOT%\webui\data
+set SECRET_FILE=%ROOT%\webui\secret.key
+
+:: ---- Ollama env ----
+set OLLAMA_HOST=127.0.0.1:11434
+set OLLAMA_KEEP_ALIVE=10m
+set OLLAMA_MAX_LOADED_MODELS=1
+set OLLAMA_NUM_PARALLEL=1
+set OLLAMA_FLASH_ATTENTION=1
+set OLLAMA_KV_CACHE_TYPE=q8_0
+set OLLAMA_CONTEXT_LENGTH=8192
+
+echo [1/4] Starting Ollama (GPU)...
+tasklist /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
+if %errorlevel% neq 0 (
+    start /B "" ollama serve
+    timeout /t 6 /nobreak >nul
+) else (
+    echo        Ollama already running.
+)
+
+echo [2/4] Pulling models (skipped if already present)...
+for %%M in (nomic-embed-text qwen3:14b qwen2.5-coder:14b gpt-oss:20b) do (
+    echo        Checking %%M ...
+    ollama show %%M >nul 2>&1
+    if !errorlevel! neq 0 (
+        echo        Pulling %%M ...
+        ollama pull %%M
+    ) else (
+        echo        %%M already present.
+    )
+)
+
+echo [3/4] Reading secret key...
+set /p SECRET=<"%SECRET_FILE%"
+
+echo [4/4] Starting Open WebUI on port 3000...
+set DATA_DIR=%DATA%
+set WEBUI_SECRET_KEY=%SECRET%
+set WEBUI_NAME=Home AI
+set OLLAMA_BASE_URL=http://127.0.0.1:11434
+set RAG_EMBEDDING_ENGINE=ollama
+set RAG_EMBEDDING_MODEL=nomic-embed-text
+set ENABLE_RAG_WEB_SEARCH=true
+set RAG_WEB_SEARCH_ENGINE=duckduckgo
+set USE_CUDA_DOCKER=false
+
+if exist "%ROOT%\webui\signup.off" (
+    set ENABLE_SIGNUP=false
+) else (
+    set ENABLE_SIGNUP=true
+)
+
+echo.
+echo ============================================================
+echo  Home AI is running at http://localhost:3000
+echo  Press Ctrl+C to stop.
+echo ============================================================
+echo.
+"%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 3000
