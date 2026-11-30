@@ -3,11 +3,19 @@ setlocal enabledelayedexpansion
 title Home AI - Starting...
 color 0A
 
+:: ---- Force System32 on PATH ----
+set PATH=%SystemRoot%\System32;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%
+
 set ROOT=%~dp0
 set ROOT=%ROOT:~0,-1%
 set VENV=%ROOT%\webui\.venv
 set DATA=%ROOT%\webui\data
 set SECRET_FILE=%ROOT%\webui\secret.key
+
+:: ---- Fix: Open WebUI hardcodes /tmp - redirect to Windows temp ----
+set TEMP=%ROOT%\webui\tmp
+set TMP=%ROOT%\webui\tmp
+if not exist "%ROOT%\webui\tmp" mkdir "%ROOT%\webui\tmp"
 
 :: ---- Ollama env ----
 set OLLAMA_HOST=127.0.0.1:11434
@@ -23,6 +31,7 @@ tasklist /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
 if %errorlevel% neq 0 (
     start /B "" ollama serve
     timeout /t 6 /nobreak >nul
+    echo        Ollama started.
 ) else (
     echo        Ollama already running.
 )
@@ -40,9 +49,14 @@ for %%M in (nomic-embed-text qwen3:14b qwen2.5-coder:14b gpt-oss:20b) do (
 )
 
 echo [3/4] Reading secret key...
+if not exist "%SECRET_FILE%" (
+    powershell -NoProfile -Command "$k=-join((48..57+97..102)|Get-Random -Count 48|%%{[char]$_});Set-Content '%SECRET_FILE%' $k"
+)
 set /p SECRET=<"%SECRET_FILE%"
 
 echo [4/4] Starting Open WebUI on port 3000...
+
+:: ---- Open WebUI settings ----
 set DATA_DIR=%DATA%
 set WEBUI_SECRET_KEY=%SECRET%
 set WEBUI_NAME=Home AI
@@ -52,11 +66,18 @@ set RAG_EMBEDDING_MODEL=nomic-embed-text
 set ENABLE_RAG_WEB_SEARCH=true
 set RAG_WEB_SEARCH_ENGINE=duckduckgo
 set USE_CUDA_DOCKER=false
+set CORS_ALLOW_ORIGIN=http://localhost:3000
 
 if exist "%ROOT%\webui\signup.off" (
     set ENABLE_SIGNUP=false
 ) else (
     set ENABLE_SIGNUP=true
+)
+
+:: ---- Find uv.exe ----
+set UV_EXE=uv
+for %%P in ("%LOCALAPPDATA%\Programs\uv\uv.exe" "%USERPROFILE%\.cargo\bin\uv.exe" "%LOCALAPPDATA%\uv\uv.exe") do (
+    if exist "%%~P" set UV_EXE=%%~P
 )
 
 echo.
@@ -65,4 +86,5 @@ echo  Home AI is running at http://localhost:3000
 echo  Press Ctrl+C to stop.
 echo ============================================================
 echo.
+
 "%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 3000
