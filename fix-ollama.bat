@@ -5,40 +5,45 @@ color 0A
 set PATH=%SystemRoot%\System32;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%
 
 echo ============================================================
-echo  Fixing Ollama - llama-server.exe missing
+echo  Fix Ollama - Download and run official installer
 echo ============================================================
 echo.
 
 echo [1/3] Stopping Ollama...
 taskkill /f /im ollama.exe >nul 2>&1
 taskkill /f /im "ollama app.exe" >nul 2>&1
-timeout /t 2 /nobreak >nul
-
-echo [2/3] Reinstalling Ollama via winget...
-winget uninstall --id Ollama.Ollama --accept-source-agreements >nul 2>&1
 timeout /t 3 /nobreak >nul
-winget install -e --id Ollama.Ollama --accept-package-agreements --accept-source-agreements
+echo        Done.
 
-echo [3/3] Verifying llama-server.exe...
-set OLLAMA_LIB=%LOCALAPPDATA%\Programs\Ollama\lib\ollama
-if exist "%OLLAMA_LIB%\llama-server.exe" (
-    echo        FOUND: %OLLAMA_LIB%\llama-server.exe
-    echo        Ollama is correctly installed.
-) else (
-    echo        NOT FOUND at %OLLAMA_LIB%\llama-server.exe
-    echo.
-    echo        Trying manual download of Ollama installer...
-    powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://ollama.com/download/OllamaSetup.exe' -OutFile '%TEMP%\OllamaSetup.exe'"
-    echo        Running installer (follow the prompts)...
-    start /wait "%TEMP%\OllamaSetup.exe"
+echo [2/3] Downloading official Ollama installer...
+set INSTALLER=%TEMP%\OllamaSetup.exe
+powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://ollama.com/download/OllamaSetup.exe' -OutFile '%INSTALLER%' -UseBasicParsing"
+if not exist "%INSTALLER%" (
+    echo [ERROR] Download failed. Check your internet connection.
+    pause & exit /b 1
 )
+echo        Downloaded to %INSTALLER%
+
+echo [3/3] Running Ollama installer...
+echo        Click YES on the UAC prompt, then wait for install to finish.
+start /wait "%INSTALLER%"
 
 echo.
-echo Checking Ollama lib folder contents:
-dir "%LOCALAPPDATA%\Programs\Ollama\lib\ollama\" 2>nul || echo   Folder not found
+echo Verifying install...
+set OLLAMA_LIB=%LOCALAPPDATA%\Programs\Ollama\lib\ollama
+if exist "%OLLAMA_LIB%\llama-server.exe" (
+    echo        SUCCESS: llama-server.exe found at:
+    echo        %OLLAMA_LIB%\llama-server.exe
+) else (
+    echo        WARNING: llama-server.exe still not found at %OLLAMA_LIB%
+    echo        Listing Ollama folder:
+    dir "%LOCALAPPDATA%\Programs\Ollama\" 2>nul
+    dir "%OLLAMA_LIB%\" 2>nul
+)
 
 echo.
 echo ============================================================
 echo  Done. Now run: start.bat
+echo  Open: http://localhost:81
 echo ============================================================
 pause
