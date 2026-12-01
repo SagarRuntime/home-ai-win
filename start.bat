@@ -15,7 +15,7 @@ set TMPDIR=%ROOT%\webui\tmp
 if not exist "%DATA%"   mkdir "%DATA%"
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 
-:: ---- Patch managed.py using standalone patch_tmp.py ----
+:: ---- Patch managed.py /tmp ----
 echo        Patching Open WebUI /tmp reference...
 "%VENV%\Scripts\python.exe" "%ROOT%\patch_tmp.py" "%VENV%" "%TMPDIR%"
 
@@ -27,6 +27,17 @@ set OLLAMA_NUM_PARALLEL=1
 set OLLAMA_FLASH_ATTENTION=1
 set OLLAMA_KV_CACHE_TYPE=q8_0
 set OLLAMA_CONTEXT_LENGTH=8192
+
+:: ---- Tell Open WebUI to use Ollama only, disable built-in llama.cpp server ----
+set OLLAMA_BASE_URL=http://127.0.0.1:11434
+set ENABLE_OLLAMA_API=true
+set ENABLE_OPENAI_API=false
+set ENABLE_LOCAL_MODELS=false
+set WEBUI_BACKEND=ollama
+
+:: Disable Open WebUI's own model management / llama-server
+set ENABLE_MODEL_FILTER=false
+set BYPASS_MODEL_ACCESS_CONTROL=true
 
 echo [1/4] Starting Ollama (GPU)...
 tasklist /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
@@ -60,7 +71,6 @@ echo [4/4] Starting Open WebUI on port 81...
 set DATA_DIR=%DATA%
 set WEBUI_SECRET_KEY=%SECRET%
 set WEBUI_NAME=Home AI
-set OLLAMA_BASE_URL=http://127.0.0.1:11434
 set RAG_EMBEDDING_ENGINE=ollama
 set RAG_EMBEDDING_MODEL=nomic-embed-text
 set ENABLE_RAG_WEB_SEARCH=true
