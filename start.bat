@@ -90,4 +90,6 @@ echo  Home AI is running at http://localhost:81
 echo  Press Ctrl+C to stop.
 echo ============================================================
 echo.
+:: Change to neutral dir so Open WebUI does not search relative paths for llama-server
+cd /d "%TEMP%"
 "%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 81
