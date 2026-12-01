@@ -19,7 +19,7 @@ if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 echo        Patching Open WebUI /tmp reference...
 "%VENV%\Scripts\python.exe" "%ROOT%\patch_tmp.py" "%VENV%" "%TMPDIR%"
 
-:: ---- Ollama model path (F drive) ----
+:: ---- Ollama model path on F drive ----
 set OLLAMA_MODELS=F:\ollama-models\models
 
 :: ---- Ollama env ----
