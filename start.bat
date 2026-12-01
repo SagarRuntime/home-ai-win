@@ -17,15 +17,17 @@ set TMPDIR=%ROOT%\webui\tmp
 if not exist "%DATA%"   mkdir "%DATA%"
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 
-:: ---- Patch Open WebUI managed.py: replace hardcoded /tmp with Windows temp dir ----
+:: ---- Patch managed.py /tmp using Python (reliable on Windows) ----
 echo        Patching Open WebUI /tmp reference...
-set MANAGED_PY=%VENV%\Lib\site-packages\open_webui\utils\machines\managed.py
-if exist "%MANAGED_PY%" (
-    powershell -NoProfile -Command ^
-        "$f='%MANAGED_PY%'; $t='%TMPDIR:\=\\%'; $c=Get-Content $f -Raw; $p=$c -replace 'mkdtemp\(prefix=''open-webui-'', dir=''/tmp''\)','mkdtemp(prefix=''open-webui-'', dir=r'''+$t+''')'; if ($c -ne $p) { Set-Content $f $p; Write-Host '       Patched.' } else { Write-Host '       Already patched or pattern not found.' }"
-) else (
-    echo        managed.py not found, skipping patch.
-)
+"%VENV%\Scripts\python.exe" -c ^
+"import pathlib; ^
+f=pathlib.Path(r'%VENV%\Lib\site-packages\open_webui\utils\machines\managed.py'); ^
+c=f.read_text(encoding='utf-8'); ^
+old=\"mkdtemp(prefix='open-webui-', dir='/tmp')\"; ^
+new=\"mkdtemp(prefix='open-webui-', dir=r'%TMPDIR%')\"; ^
+already='%TMPDIR%' in c; ^
+print('  Already patched.' if already else ('  Patched OK.' if old in c else '  Pattern not found - may already be fixed in this version.')); ^
+f.write_text(c.replace(old,new),encoding='utf-8') if not already else None"
 
 :: ---- Ollama env ----
 set OLLAMA_HOST=127.0.0.1:11434
