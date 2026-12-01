@@ -5,7 +5,7 @@ FIRST TIME:
   1. Right-click install.bat -> Run as administrator
   2. Reboot when done
   3. Double-click start.bat  (or it auto-starts at logon)
-  4. Open http://localhost:3000 -> create admin account
+  4. Open http://localhost:8080 -> create admin account
   5. Double-click lock-signup.bat
 
 DAILY USE:
@@ -16,7 +16,7 @@ DAILY USE:
 REMOTE ACCESS:
   tailscale.bat  - Connect this PC to Tailscale
   Then on other devices install Tailscale (tailscale.com/download)
-  Browse to http://<this-pc-name>:3000
+  Browse to http://<this-pc-name>:8080
 
 MAINTENANCE:
   update.bat     - Update Open WebUI and Ollama

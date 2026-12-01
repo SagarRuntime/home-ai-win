@@ -140,9 +140,9 @@ if %errorlevel% neq 0 (
 ) else (
     echo        Autostart task already exists.
 )
-netsh advfirewall firewall show rule name="HomeAI WebUI 3000" >nul 2>&1
+netsh advfirewall firewall show rule name="HomeAI WebUI 8080" >nul 2>&1
 if %errorlevel% neq 0 (
-    netsh advfirewall firewall add rule name="HomeAI WebUI 3000" dir=in action=allow protocol=TCP localport=3000 profile=private >nul
+    netsh advfirewall firewall add rule name="HomeAI WebUI 8080" dir=in action=allow protocol=TCP localport=8080 profile=private >nul
     echo        Firewall rule added.
 )
 powercfg /change standby-timeout-ac 0 >nul
@@ -154,7 +154,7 @@ echo ============================================================
 echo.
 echo  NEXT STEPS:
 echo  1. Run:  start.bat          (starts Ollama + pulls models + starts WebUI)
-echo  2. Open: http://localhost:3000
+echo  2. Open: http://localhost:8080
 echo  3. Create your admin account (first account = admin)
 echo  4. Run:  lock-signup.bat    (disables open sign-up)
 echo  5. Remote: run tailscale.bat on this PC and other devices

@@ -11,11 +11,21 @@ set ROOT=%ROOT:~0,-1%
 set VENV=%ROOT%\webui\.venv
 set DATA=%ROOT%\webui\data
 set SECRET_FILE=%ROOT%\webui\secret.key
+set TMPDIR=%ROOT%\webui\tmp
 
-:: ---- Fix: Open WebUI hardcodes /tmp - redirect to Windows temp ----
-set TEMP=%ROOT%\webui\tmp
-set TMP=%ROOT%\webui\tmp
-if not exist "%ROOT%\webui\tmp" mkdir "%ROOT%\webui\tmp"
+:: ---- Create required dirs ----
+if not exist "%DATA%"   mkdir "%DATA%"
+if not exist "%TMPDIR%" mkdir "%TMPDIR%"
+
+:: ---- Patch Open WebUI managed.py: replace hardcoded /tmp with Windows temp dir ----
+echo        Patching Open WebUI /tmp reference...
+set MANAGED_PY=%VENV%\Lib\site-packages\open_webui\utils\machines\managed.py
+if exist "%MANAGED_PY%" (
+    powershell -NoProfile -Command ^
+        "$f='%MANAGED_PY%'; $t='%TMPDIR:\=\\%'; $c=Get-Content $f -Raw; $p=$c -replace 'mkdtemp\(prefix=''open-webui-'', dir=''/tmp''\)','mkdtemp(prefix=''open-webui-'', dir=r'''+$t+''')'; if ($c -ne $p) { Set-Content $f $p; Write-Host '       Patched.' } else { Write-Host '       Already patched or pattern not found.' }"
+) else (
+    echo        managed.py not found, skipping patch.
+)
 
 :: ---- Ollama env ----
 set OLLAMA_HOST=127.0.0.1:11434
@@ -54,9 +64,8 @@ if not exist "%SECRET_FILE%" (
 )
 set /p SECRET=<"%SECRET_FILE%"
 
-echo [4/4] Starting Open WebUI on port 3000...
+echo [4/4] Starting Open WebUI on port 8080...
 
-:: ---- Open WebUI settings ----
 set DATA_DIR=%DATA%
 set WEBUI_SECRET_KEY=%SECRET%
 set WEBUI_NAME=Home AI
@@ -66,7 +75,7 @@ set RAG_EMBEDDING_MODEL=nomic-embed-text
 set ENABLE_RAG_WEB_SEARCH=true
 set RAG_WEB_SEARCH_ENGINE=duckduckgo
 set USE_CUDA_DOCKER=false
-set CORS_ALLOW_ORIGIN=http://localhost:3000
+set CORS_ALLOW_ORIGIN=http://localhost:8080
 
 if exist "%ROOT%\webui\signup.off" (
     set ENABLE_SIGNUP=false
@@ -74,17 +83,11 @@ if exist "%ROOT%\webui\signup.off" (
     set ENABLE_SIGNUP=true
 )
 
-:: ---- Find uv.exe ----
-set UV_EXE=uv
-for %%P in ("%LOCALAPPDATA%\Programs\uv\uv.exe" "%USERPROFILE%\.cargo\bin\uv.exe" "%LOCALAPPDATA%\uv\uv.exe") do (
-    if exist "%%~P" set UV_EXE=%%~P
-)
-
 echo.
 echo ============================================================
-echo  Home AI is running at http://localhost:3000
+echo  Home AI is running at http://localhost:8080
 echo  Press Ctrl+C to stop.
 echo ============================================================
 echo.
 
-"%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 3000
+"%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 8080
