@@ -15,23 +15,9 @@ set TMPDIR=%ROOT%\webui\tmp
 if not exist "%DATA%"   mkdir "%DATA%"
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 
-:: ---- Patch managed.py using a .py script (avoids bat backslash/escape issues) ----
-set PATCH_PY=%ROOT%\webui\patch_tmp.py
-(
-echo import pathlib, sys
-echo managed = pathlib.Path(r'%VENV%') / 'Lib' / 'site-packages' / 'open_webui' / 'utils' / 'machines' / 'managed.py'
-echo tmpdir  = str^(pathlib.Path^(r'%TMPDIR%'^)^)
-echo c = managed.read_text^(encoding='utf-8'^)
-echo old = "mkdtemp^(prefix='open-webui-', dir='/tmp'^)"
-echo new = f"mkdtemp^(prefix='open-webui-', dir=r'{tmpdir}'^)"
-echo if tmpdir in c:
-echo     print^('  /tmp already patched.'^); sys.exit^(0^)
-echo if '/tmp' not in c:
-echo     print^('  Pattern not found - not needed in this version.'^); sys.exit^(0^)
-echo managed.write_text^(c.replace^(old, new^), encoding='utf-8'^)
-echo print^('  Patched OK -^>', tmpdir^)
-) > "%PATCH_PY%"
-"%VENV%\Scripts\python.exe" "%PATCH_PY%"
+:: ---- Patch managed.py using standalone patch_tmp.py ----
+echo        Patching Open WebUI /tmp reference...
+"%VENV%\Scripts\python.exe" "%ROOT%\patch_tmp.py" "%VENV%" "%TMPDIR%"
 
 :: ---- Ollama env ----
 set OLLAMA_HOST=127.0.0.1:11434
