@@ -77,6 +77,11 @@ set ENABLE_RAG_WEB_SEARCH=true
 set RAG_WEB_SEARCH_ENGINE=duckduckgo
 set USE_CUDA_DOCKER=false
 set CORS_ALLOW_ORIGIN=http://localhost:81
+set ENABLE_TOOLS=false
+set ENABLE_COMMUNITY_SHARING=false
+set WEBUI_BUILTIN_TOOLS_ENABLED=false
+set TOOL_SERVER_CONNECTIONS=[]
+set DEFAULT_USER_ROLE=user
 
 if exist "%ROOT%\webui\signup.off" (
     set ENABLE_SIGNUP=false
