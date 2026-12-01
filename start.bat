@@ -64,7 +64,7 @@ if not exist "%SECRET_FILE%" (
 )
 set /p SECRET=<"%SECRET_FILE%"
 
-echo [4/4] Starting Open WebUI on port 8080...
+echo [4/4] Starting Open WebUI on port 81...
 
 set DATA_DIR=%DATA%
 set WEBUI_SECRET_KEY=%SECRET%
@@ -75,7 +75,7 @@ set RAG_EMBEDDING_MODEL=nomic-embed-text
 set ENABLE_RAG_WEB_SEARCH=true
 set RAG_WEB_SEARCH_ENGINE=duckduckgo
 set USE_CUDA_DOCKER=false
-set CORS_ALLOW_ORIGIN=http://localhost:8080
+set CORS_ALLOW_ORIGIN=http://localhost:81
 
 if exist "%ROOT%\webui\signup.off" (
     set ENABLE_SIGNUP=false
@@ -85,9 +85,9 @@ if exist "%ROOT%\webui\signup.off" (
 
 echo.
 echo ============================================================
-echo  Home AI is running at http://localhost:8080
+echo  Home AI is running at http://localhost:81
 echo  Press Ctrl+C to stop.
 echo ============================================================
 echo.
 
-"%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 8080
+"%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 81
