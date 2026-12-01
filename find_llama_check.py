@@ -1,50 +1,61 @@
 """
 Run: python find_llama_check.py <venv_path>
-Searches ALL file types in Open WebUI for llama-server references
+Deep search for llama-server in open_webui - including __pycache__ pyc decompile
 """
 import sys
 import pathlib
+import dis
+import marshal
+import struct
 
 venv = pathlib.Path(sys.argv[1])
 base = venv / 'Lib' / 'site-packages' / 'open_webui'
 
 print(f"Searching in: {base}")
-print(f"Exists: {base.exists()}")
 print()
 
-# Search all file types
-extensions = ['*.py', '*.pyc', '*.pyd', '*.json', '*.yaml', '*.yml', '*.txt', '*.cfg', '*.ini']
-found_any = False
-
-for ext in extensions:
-    for f in base.rglob(ext):
-        try:
-            # Try text first
-            c = f.read_text(encoding='utf-8', errors='ignore')
-            if 'llama-server' in c or 'llama_server' in c:
-                found_any = True
-                for i, line in enumerate(c.splitlines(), 1):
-                    if 'llama-server' in line or 'llama_server' in line:
-                        print(f"{f.relative_to(base)}:{i}: {line.strip()[:120]}")
-        except Exception:
-            pass
-
-# Also check one level up (site-packages root)
-base2 = venv / 'Lib' / 'site-packages'
-for f in base2.glob('*.py'):
+# 1. Search all .py files recursively (all subdirs)
+print("=== .py files ===")
+found_py = False
+for f in base.rglob('*.py'):
     try:
-        c = f.read_text(encoding='utf-8', errors='ignore')
-        if 'llama-server' in c or 'llama_server' in c:
-            found_any = True
-            for i, line in enumerate(c.splitlines(), 1):
-                if 'llama-server' in line or 'llama_server' in line:
-                    print(f"[site-packages] {f.name}:{i}: {line.strip()[:120]}")
+        c = f.read_bytes()
+        if b'llama' in c.lower() or b'llama-server' in c.lower():
+            found_py = True
+            text = c.decode('utf-8', errors='ignore')
+            for i, line in enumerate(text.splitlines(), 1):
+                if 'llama' in line.lower():
+                    print(f"  {f.relative_to(base)}:{i}: {line.strip()[:120]}")
+    except Exception as e:
+        pass
+
+if not found_py:
+    print("  Nothing found in .py files")
+
+# 2. Search __pycache__ .pyc files (raw bytes)
+print()
+print("=== .pyc files (raw bytes search) ===")
+found_pyc = False
+for f in base.rglob('*.pyc'):
+    try:
+        c = f.read_bytes()
+        if b'llama' in c:
+            found_pyc = True
+            # find approximate location
+            idx = c.find(b'llama')
+            snippet = c[max(0,idx-20):idx+60]
+            print(f"  {f.relative_to(base)}: ...{snippet}...")
     except Exception:
         pass
 
-if not found_any:
-    print("Nothing found in .py/.json files.")
-    print()
-    print("Listing top-level open_webui contents:")
-    for f in sorted(base.iterdir()):
-        print(f"  {f.name}")
+if not found_pyc:
+    print("  Nothing found in .pyc files")
+
+# 3. Check __init__.py content directly
+print()
+print("=== __init__.py first 100 lines ===")
+init = base / '__init__.py'
+if init.exists():
+    lines = init.read_text(encoding='utf-8', errors='ignore').splitlines()
+    for i, line in enumerate(lines[:100], 1):
+        print(f"  {i}: {line}")
