@@ -35,7 +35,25 @@ if %errorlevel% neq 0 ( echo [ERROR] open-webui install failed. & pause & exit /
 
 echo [4/4] Patching managed.py /tmp -> Windows path...
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
-"%VENV%\Scripts\python.exe" -c "import pathlib; f=pathlib.Path(r'%VENV%\Lib\site-packages\open_webui\utils\machines\managed.py'); c=f.read_text(encoding='utf-8'); old=\"mkdtemp(prefix='open-webui-', dir='/tmp')\"; new=\"mkdtemp(prefix='open-webui-', dir=r'%TMPDIR%')\"; result=c.replace(old,new); f.write_text(result,encoding='utf-8'); print('Patched OK' if old in c else 'Pattern not found - not needed in this version')"
+
+:: Write a small Python patch script to avoid any bat escape/backslash issues
+set PATCH_PY=%ROOT%\webui\patch_tmp.py
+(
+echo import pathlib, sys
+echo managed = pathlib.Path(r'%VENV%') / 'Lib' / 'site-packages' / 'open_webui' / 'utils' / 'machines' / 'managed.py'
+echo tmpdir  = str^(pathlib.Path^(r'%TMPDIR%'^)^)
+echo c = managed.read_text^(encoding='utf-8'^)
+echo old = "mkdtemp^(prefix='open-webui-', dir='/tmp'^)"
+echo new = f"mkdtemp^(prefix='open-webui-', dir=r'{tmpdir}'^)"
+echo if '/tmp' not in c:
+echo     print^('Pattern not found - not needed in this version'^)
+echo     sys.exit^(0^)
+echo managed.write_text^(c.replace^(old, new^), encoding='utf-8'^)
+echo print^('Patched OK -^>', tmpdir^)
+) > "%PATCH_PY%"
+
+"%VENV%\Scripts\python.exe" "%PATCH_PY%"
+if %errorlevel% neq 0 ( echo [ERROR] Patch failed. & pause & exit /b 1 )
 
 echo.
 echo ============================================================

@@ -3,7 +3,6 @@ setlocal enabledelayedexpansion
 title Home AI - Starting...
 color 0A
 
-:: ---- Force System32 on PATH ----
 set PATH=%SystemRoot%\System32;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;%PATH%
 
 set ROOT=%~dp0
@@ -13,21 +12,26 @@ set DATA=%ROOT%\webui\data
 set SECRET_FILE=%ROOT%\webui\secret.key
 set TMPDIR=%ROOT%\webui\tmp
 
-:: ---- Create required dirs ----
 if not exist "%DATA%"   mkdir "%DATA%"
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 
-:: ---- Patch managed.py /tmp using Python (reliable on Windows) ----
-echo        Patching Open WebUI /tmp reference...
-"%VENV%\Scripts\python.exe" -c ^
-"import pathlib; ^
-f=pathlib.Path(r'%VENV%\Lib\site-packages\open_webui\utils\machines\managed.py'); ^
-c=f.read_text(encoding='utf-8'); ^
-old=\"mkdtemp(prefix='open-webui-', dir='/tmp')\"; ^
-new=\"mkdtemp(prefix='open-webui-', dir=r'%TMPDIR%')\"; ^
-already='%TMPDIR%' in c; ^
-print('  Already patched.' if already else ('  Patched OK.' if old in c else '  Pattern not found - may already be fixed in this version.')); ^
-f.write_text(c.replace(old,new),encoding='utf-8') if not already else None"
+:: ---- Patch managed.py using a .py script (avoids bat backslash/escape issues) ----
+set PATCH_PY=%ROOT%\webui\patch_tmp.py
+(
+echo import pathlib, sys
+echo managed = pathlib.Path(r'%VENV%') / 'Lib' / 'site-packages' / 'open_webui' / 'utils' / 'machines' / 'managed.py'
+echo tmpdir  = str^(pathlib.Path^(r'%TMPDIR%'^)^)
+echo c = managed.read_text^(encoding='utf-8'^)
+echo old = "mkdtemp^(prefix='open-webui-', dir='/tmp'^)"
+echo new = f"mkdtemp^(prefix='open-webui-', dir=r'{tmpdir}'^)"
+echo if tmpdir in c:
+echo     print^('  /tmp already patched.'^); sys.exit^(0^)
+echo if '/tmp' not in c:
+echo     print^('  Pattern not found - not needed in this version.'^); sys.exit^(0^)
+echo managed.write_text^(c.replace^(old, new^), encoding='utf-8'^)
+echo print^('  Patched OK -^>', tmpdir^)
+) > "%PATCH_PY%"
+"%VENV%\Scripts\python.exe" "%PATCH_PY%"
 
 :: ---- Ollama env ----
 set OLLAMA_HOST=127.0.0.1:11434
@@ -67,7 +71,6 @@ if not exist "%SECRET_FILE%" (
 set /p SECRET=<"%SECRET_FILE%"
 
 echo [4/4] Starting Open WebUI on port 81...
-
 set DATA_DIR=%DATA%
 set WEBUI_SECRET_KEY=%SECRET%
 set WEBUI_NAME=Home AI
@@ -91,5 +94,4 @@ echo  Home AI is running at http://localhost:81
 echo  Press Ctrl+C to stop.
 echo ============================================================
 echo.
-
 "%VENV%\Scripts\open-webui.exe" serve --host 0.0.0.0 --port 81
