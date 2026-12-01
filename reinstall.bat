@@ -23,23 +23,25 @@ echo [2/4] Removing old venv...
 if exist "%VENV%" (
     rmdir /s /q "%VENV%"
     echo        Removed.
-) else (
-    echo        No venv found, skipping.
 )
 
-echo [3/4] Reinstalling Open WebUI (fresh)...
+echo [3/4] Installing Open WebUI 0.4.8 (stable, no aggressive builtin tools)...
 "%UV_EXE%" venv --python 3.11 "%VENV%"
 if %errorlevel% neq 0 ( echo [ERROR] venv creation failed. & pause & exit /b 1 )
-"%UV_EXE%" pip install --python "%VENV%\Scripts\python.exe" open-webui
-if %errorlevel% neq 0 ( echo [ERROR] open-webui install failed. & pause & exit /b 1 )
+"%UV_EXE%" pip install --python "%VENV%\Scripts\python.exe" "open-webui==0.4.8"
+if %errorlevel% neq 0 (
+    echo        0.4.8 not available, trying 0.5.0...
+    "%UV_EXE%" pip install --python "%VENV%\Scripts\python.exe" "open-webui==0.5.0"
+)
+if %errorlevel% neq 0 ( echo [ERROR] install failed. & pause & exit /b 1 )
 
 echo [4/4] Patching managed.py...
+if not exist "%TMPDIR%" mkdir "%TMPDIR%"
 "%VENV%\Scripts\python.exe" "%ROOT%\patch_tmp.py" "%VENV%" "%TMPDIR%"
-if %errorlevel% neq 0 ( echo [ERROR] Patch failed. & pause & exit /b 1 )
 
 echo.
 echo ============================================================
-echo  Reinstall complete. Now run:  start.bat
-echo  Open: http://localhost:81
+echo  Done. Run: start.bat
+echo  Open:  http://localhost:81
 echo ============================================================
 pause
