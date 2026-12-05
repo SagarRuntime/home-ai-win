@@ -57,8 +57,8 @@ echo.
 start "Home AI MCP Server" cmd /k "%MCP_DIR%\start-mcp.bat"
 timeout /t 3 /nobreak >nul
 
-echo  Test:    http://localhost:8765/sse
+echo  Test:    http://localhost:8765/mcp
 echo  Connect: Admin Panel -^> Settings -^> Tools -^> Add Tool Server
-echo           URL: http://localhost:8765/sse
+echo           URL: http://localhost:8765/mcp
 echo.
 pause

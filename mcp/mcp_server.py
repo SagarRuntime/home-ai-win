@@ -929,9 +929,10 @@ def wmi_query(query: str) -> str:
 if __name__ == "__main__":
     print("=" * 60)
     print(" Home AI MCP Server - FULL ACCESS")
-    print(" http://0.0.0.0:8765/mcp")
+    print(" Streamable HTTP: http://0.0.0.0:8765/mcp")
+    print(" SSE:             http://0.0.0.0:8765/sse")
     print("=" * 60)
     print(" Tools: filesystem, shell, SSH, network, registry,")
     print("        services, processes, WMI, clipboard, system")
     print("=" * 60)
-    mcp.run(transport="sse", host="0.0.0.0", port=8765)
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=8765)
