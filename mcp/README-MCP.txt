@@ -1,41 +1,47 @@
-Home AI MCP Server
-==================
-Gives the AI full access to your machine and home network.
+Home AI MCP Server - Full Access
+=================================
+Gives the AI complete access to your machine and home network.
 
 INSTALL (run once as Admin):
   mcp\install-mcp.bat
 
-START MANUALLY:
-  mcp\start-mcp.bat
-
-AUTO-START:
-  start.bat now launches MCP automatically.
-
 URL: http://localhost:8765/mcp
 
-TOOLS AVAILABLE:
-  Filesystem:   list_dir, read_file, write_file, delete_file, search_files, search_in_files, get_disk_usage
-  Shell:        run_cmd, run_powershell, run_python
-  Processes:    list_processes, kill_process
-  Network:      ping_host, scan_network, scan_ports, get_network_info, http_get
-  SSH:          ssh_run, ssh_copy_file
-  System:       system_info, get_env_var, get_clipboard, set_clipboard
-
 CONNECT TO OPEN WEBUI:
-  1. Open http://localhost:81
-  2. Admin Panel -> Settings -> Tools -> Add Tool Server
-  3. URL: http://localhost:8765/mcp
-  4. Save
+  Admin Panel -> Settings -> Tools -> Add Tool Server
+  URL: http://localhost:8765/mcp
 
-SSH HOSTS:
-  Edit mcp\ssh-hosts.json to add your home network machines.
-  Then use ssh_run tool: host="192.168.1.x", username="user", key_file="C:\Users\sagar\.ssh\id_rsa"
+TOOLS:
+  FILESYSTEM:   list_drives, list_dir, list_dir_recursive, read_file,
+                read_binary_file, write_file, copy_file, move_file,
+                delete_file, search_files, search_in_files,
+                get_file_info, get_disk_usage
 
-NETWORK SCAN:
-  Ask the AI: "scan my home network 192.168.1.0/24"
-  It will use scan_network tool to find all live hosts.
+  SHELL:        run_cmd, run_powershell, run_python, run_wsl
 
-SECURITY:
-  MCP server is bound to all interfaces (0.0.0.0:8765).
-  Firewall rule allows LAN only (private network profile).
-  Do NOT expose port 8765 to the internet.
+  SSH:          ssh_connect, ssh_run, ssh_list_sessions,
+                ssh_disconnect, ssh_upload, ssh_download, ssh_list_dir
+
+  NETWORK:      get_network_info, ping_host, scan_network, scan_ports,
+                dns_lookup, traceroute, arp_table, list_network_shares,
+                http_get, http_post
+
+  PROCESSES:    list_processes, kill_process
+
+  SERVICES:     list_services, control_service
+
+  REGISTRY:     registry_read, registry_write
+
+  SYSTEM:       system_info, get_env_var, set_env_var,
+                get_clipboard, set_clipboard, wmi_query
+
+  TASKS/LOGS:   list_scheduled_tasks, read_event_log
+
+EXAMPLE PROMPTS:
+  "List all files on my F drive"
+  "Scan my home network 192.168.1.0/24 and show all devices"
+  "SSH into 192.168.1.100 as pi and show disk usage"
+  "What processes are using the most RAM?"
+  "Read the Windows System event log for errors"
+  "Run this PowerShell script: Get-NetAdapter"
+  "Search all .log files in C:\Windows for 'error'"
