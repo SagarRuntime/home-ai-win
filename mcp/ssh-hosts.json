@@ -1,0 +1,18 @@
+{
+  "hosts": [
+    {
+      "name": "raspberry-pi",
+      "host": "192.168.1.100",
+      "username": "pi",
+      "key_file": "C:\\Users\\sagar\\.ssh\\id_rsa",
+      "port": 22
+    },
+    {
+      "name": "nas",
+      "host": "192.168.1.200",
+      "username": "admin",
+      "key_file": "C:\\Users\\sagar\\.ssh\\id_rsa",
+      "port": 22
+    }
+  ]
+}

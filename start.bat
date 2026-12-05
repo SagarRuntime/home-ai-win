@@ -42,6 +42,20 @@ set WEBUI_BACKEND=ollama
 set ENABLE_MODEL_FILTER=false
 set BYPASS_MODEL_ACCESS_CONTROL=true
 
+echo [0/4] Starting MCP Server (port 8765)...
+set MCP_VENV=%ROOT%\mcp\.venv
+if exist "%MCP_VENV%\Scripts\python.exe" (
+    tasklist /fi "windowtitle eq Home AI - MCP*" 2>nul | find /i "cmd.exe" >nul
+    if !errorlevel! neq 0 (
+        start "Home AI - MCP Server" /B "%MCP_VENV%\Scripts\python.exe" "%ROOT%\mcp\mcp_server.py"
+        echo        MCP Server started on http://localhost:8765/mcp
+    ) else (
+        echo        MCP Server already running.
+    )
+) else (
+    echo        MCP not installed. Run mcp\install-mcp.bat first.
+)
+
 echo [1/4] Starting Ollama (GPU)...
 tasklist /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
 if %errorlevel% neq 0 (
