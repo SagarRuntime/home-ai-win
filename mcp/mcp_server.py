@@ -934,4 +934,4 @@ if __name__ == "__main__":
     print(" Tools: filesystem, shell, SSH, network, registry,")
     print("        services, processes, WMI, clipboard, system")
     print("=" * 60)
-    mcp.run(transport="http", host="0.0.0.0", port=8765)
+    mcp.run(transport="sse", host="0.0.0.0", port=8765)

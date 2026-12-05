@@ -5,11 +5,11 @@ Gives the AI complete access to your machine and home network.
 INSTALL (run once as Admin):
   mcp\install-mcp.bat
 
-URL: http://localhost:8765/mcp
+URL: http://localhost:8765/sse
 
 CONNECT TO OPEN WEBUI:
   Admin Panel -> Settings -> Tools -> Add Tool Server
-  URL: http://localhost:8765/mcp
+  URL: http://localhost:8765/sse
 
 TOOLS:
   FILESYSTEM:   list_drives, list_dir, list_dir_recursive, read_file,
