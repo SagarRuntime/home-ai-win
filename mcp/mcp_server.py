@@ -705,9 +705,13 @@ def kill_process(name_or_pid: str) -> str:
 def list_services(filter_name: str = "") -> str:
     """List Windows services."""
     try:
+        if filter_name:
+            ps_filter = f"| Where-Object {{$_.Name -like '*{filter_name}*'}}"
+        else:
+            ps_filter = ""
         result = subprocess.run(
             ["powershell", "-NoProfile", "-Command",
-             f"Get-Service {'| Where-Object {$_.Name -like \"*'+filter_name+'*\"}' if filter_name else ''} | Select-Object Name,Status,DisplayName | ConvertTo-Csv -NoTypeInformation"],
+             f"Get-Service {ps_filter} | Select-Object Name,Status,DisplayName | ConvertTo-Csv -NoTypeInformation"],
             capture_output=True, text=True, encoding="utf-8", errors="replace"
         )
         return result.stdout.strip()
@@ -775,7 +779,11 @@ def registry_write(key_path: str, value_name: str,
 def list_scheduled_tasks(filter_name: str = "") -> str:
     """List Windows scheduled tasks."""
     try:
-        cmd = f"Get-ScheduledTask {'| Where-Object {$_.TaskName -like \"*'+filter_name+'*\"}' if filter_name else ''} | Select-Object TaskName,State,TaskPath | ConvertTo-Csv -NoTypeInformation"
+        if filter_name:
+            ps_filter = f"| Where-Object {{$_.TaskName -like '*{filter_name}*'}}"
+        else:
+            ps_filter = ""
+        cmd = f"Get-ScheduledTask {ps_filter} | Select-Object TaskName,State,TaskPath | ConvertTo-Csv -NoTypeInformation"
         result = subprocess.run(
             ["powershell", "-NoProfile", "-Command", cmd],
             capture_output=True, text=True, encoding="utf-8", errors="replace"
